@@ -1,35 +1,39 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import ActiveNotes from "./pages/ActiveNotes";
+import ArchivedNotes from "./pages/ArchivedNotes";
+import CreateNote from "./pages/CreateNote";
+import EditNote from "./pages/EditNote"; 
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [page, setPage] = useState("active");
+
+  const renderPage = () => {
+    if (page === "active") return <ActiveNotes setPage={setPage} />;
+
+    if (page === "archived") return <ArchivedNotes setPage={setPage} />;
+
+    if (page === "create") return <CreateNote setPage={setPage} />;
+
+   
+    if (page.startsWith("edit-")) {
+      const id = page.split("edit-")[1];
+      return <EditNote id={id} setPage={setPage} />;
+    }
+
+    return <div>Página no encontrada</div>;
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div style={{ padding: 20 }}>
+      <h1>Note App</h1>
 
-export default App
+      <button onClick={() => setPage("active")}>Notas Activas</button>
+      <button onClick={() => setPage("archived")}>Archivadas</button>
+      <button onClick={() => setPage("create")}>Crear Nota</button>
+
+      <hr />
+
+      {renderPage()}
+    </div>
+  );
+}
