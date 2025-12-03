@@ -6,12 +6,20 @@ import ArchivedNotes from "./ArchivedNotes";
 import CreateNote from "./CreateNote";
 import EditNote from "./EditNote";
 
-export default function NotesPage() {
+export default function NotesPage({ onLogout }) {
   const [page, setPage] = useState("active"); 
   const [notes, setNotes] = useState([]);
   const [tags, setTags] = useState([]);
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [activeFilterTag, setActiveFilterTag] = useState(null);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+  }, []);
 
 
   const fetchNotes = async (filterTag = null, currentPage = page) => {
@@ -111,25 +119,36 @@ export default function NotesPage() {
   return (
     <div className="app-container">
       <header style={{ marginBottom: "var(--spacing-xl)" }}>
-        <h1 style={{ 
-          fontSize: "clamp(1.75rem, 5vw, 2.5rem)", 
-          fontWeight: 700, 
-          color: "var(--text-primary)",
-          marginBottom: "var(--spacing-sm)",
-          background: "linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text"
-        }}>
-          Ensolvers Notes
-        </h1>
-        <p style={{ 
-          color: "var(--text-secondary)", 
-          fontSize: "clamp(0.8125rem, 2vw, 0.875rem)",
-          lineHeight: 1.5
-        }}>
-          
-        </p>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--spacing-sm)" }}>
+          <h1 style={{ 
+            fontSize: "clamp(1.75rem, 5vw, 2.5rem)", 
+            fontWeight: 700, 
+            color: "var(--text-primary)",
+            margin: 0,
+            background: "linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text"
+          }}>
+            Ensolvers Notes
+          </h1>
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-md)" }}>
+            {user && (
+              <span style={{ 
+                color: "var(--text-secondary)", 
+                fontSize: "0.875rem"
+              }}>
+                {user.username}
+              </span>
+            )}
+            <button 
+              className="btn btn-secondary btn-sm"
+              onClick={onLogout}
+            >
+              Cerrar Sesión
+            </button>
+          </div>
+        </div>
       </header>
 
  
@@ -160,7 +179,10 @@ export default function NotesPage() {
       </nav>
 
 
-      {(page === "active" || page === "archived") && (
+      
+      {(page === "active" || page === "archived") && 
+       notes.length > 0 && 
+       tags.length > 0 && (
         <TagsFilter tags={tags} onFilter={handleFilter} />
       )}
 

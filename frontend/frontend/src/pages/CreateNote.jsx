@@ -32,8 +32,19 @@ export default function CreateNote({ setPage, onSaved }) {
   };
 
   const save = async () => {
+  
     if (!title.trim()) {
       alert("Por favor, ingresa un título para la nota");
+      return;
+    }
+
+    if (!content.trim()) {
+      alert("Por favor, ingresa el contenido de la nota");
+      return;
+    }
+
+    if (tags.length === 0) {
+      alert("Por favor, agrega al menos una categoría (tag) a la nota");
       return;
     }
 
@@ -74,7 +85,7 @@ export default function CreateNote({ setPage, onSaved }) {
           color: "var(--text-primary)",
           fontSize: "clamp(0.8125rem, 2vw, 0.875rem)"
         }}>
-          Título *
+          Título * <span style={{ color: "var(--danger-color)", fontSize: "0.75rem" }}>(Obligatorio)</span>
         </label>
         <input
           type="text"
@@ -82,6 +93,7 @@ export default function CreateNote({ setPage, onSaved }) {
           placeholder="Escribe el título de tu nota..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          required
         />
       </div>
 
@@ -93,13 +105,14 @@ export default function CreateNote({ setPage, onSaved }) {
           color: "var(--text-primary)",
           fontSize: "clamp(0.8125rem, 2vw, 0.875rem)"
         }}>
-          Contenido
+          Contenido * <span style={{ color: "var(--danger-color)", fontSize: "0.75rem" }}>(Obligatorio)</span>
         </label>
         <textarea
           className="textarea"
           placeholder="Escribe el contenido de tu nota..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          required
         />
       </div>
 
@@ -111,7 +124,7 @@ export default function CreateNote({ setPage, onSaved }) {
           color: "var(--text-primary)",
           fontSize: "clamp(0.8125rem, 2vw, 0.875rem)"
         }}>
-          Categorías (Tags)
+          Categorías (Tags) * <span style={{ color: "var(--danger-color)", fontSize: "0.75rem" }}>(Obligatorio - Mínimo 1)</span>
         </label>
         <div style={{ 
           display: "flex", 
@@ -168,9 +181,9 @@ export default function CreateNote({ setPage, onSaved }) {
         <button 
           className="btn btn-primary"
           onClick={save}
-          disabled={isSaving || !title.trim()}
+          disabled={isSaving || !title.trim() || !content.trim() || tags.length === 0}
         >
-          {isSaving ? "Nota Guardando..." : " Guardar Nota"}
+          {isSaving ? "Guardando..." : "Guardar Nota"}
         </button>
       </div>
     </div>

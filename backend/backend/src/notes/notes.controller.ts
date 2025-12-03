@@ -1,14 +1,21 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards } from '@nestjs/common';
 import { NotesService } from './notes.service';
 import { Note } from './note.entity';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('notes')
+@UseGuards(JwtAuthGuard)
 export class NotesController {
   constructor(private notesService: NotesService) {}
 
   @Post()
   create(@Body() data: Partial<Note>) {
     return this.notesService.create(data);
+  }
+
+  @Get()
+  findAll() {
+    return this.notesService.findAll();
   }
 
   @Get('active')
@@ -19,6 +26,11 @@ export class NotesController {
   @Get('archived')
   findArchived() {
     return this.notesService.findAllArchived();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: number) {
+    return this.notesService.findOne(id);
   }
 
   @Put(':id')
@@ -39,5 +51,10 @@ export class NotesController {
   @Post(':id/unarchive')
   unarchive(@Param('id') id: number) {
     return this.notesService.unarchive(id);
+  }
+
+  @Get('tag/:name')
+  findByTag(@Param('name') name: string) {
+    return this.notesService.findByTag(name);
   }
 }
