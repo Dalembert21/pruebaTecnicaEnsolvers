@@ -2,22 +2,19 @@ import { useState } from "react";
 import ActiveNotes from "./pages/ActiveNotes";
 import ArchivedNotes from "./pages/ArchivedNotes";
 import CreateNote from "./pages/CreateNote";
-import EditNote from "./pages/EditNote"; 
+import EditNote from "./pages/EditNote";
 
 export default function App() {
   const [page, setPage] = useState("active");
+  const [editNoteId, setEditNoteId] = useState(null);
 
   const renderPage = () => {
-    if (page === "active") return <ActiveNotes setPage={setPage} />;
-
-    if (page === "archived") return <ArchivedNotes setPage={setPage} />;
-
+    if (page === "active") return <ActiveNotes setPage={setPage} setEditNoteId={setEditNoteId} />;
+    if (page === "archived") return <ArchivedNotes setPage={setPage} setEditNoteId={setEditNoteId} />;
     if (page === "create") return <CreateNote setPage={setPage} />;
 
-   
-    if (page.startsWith("edit-")) {
-      const id = page.split("edit-")[1];
-      return <EditNote id={id} setPage={setPage} />;
+    if (page === "edit" && editNoteId) {
+      return <EditNote id={editNoteId} setPage={setPage} />;
     }
 
     return <div>Página no encontrada</div>;
